@@ -27,7 +27,7 @@ export default function Pasbaan() {
         preset="gulabi"
         title="Aap Ka Pasbaan"
         logo={<GateLogo />}
-        meta="Pasbaan · AI document guardian · 2026"
+        meta="Pasbaan · Your document guardian"
         cue="Scroll to enter"
         label="Loading"
         durationMs={4200}

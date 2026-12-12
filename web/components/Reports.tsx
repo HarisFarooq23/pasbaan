@@ -44,14 +44,37 @@ function BillReport({ r }: { r: BillResult }) {
               <p className="mt-2 font-mono text-[10px] uppercase tracking-[.18em] text-muted">NEPRA · {i.rule}</p>
             </SevCard>
           ))}
-          {ocr && ocr.method !== "Pasted text" && <Collapse title="OCR text"><pre className="max-h-80 overflow-auto whitespace-pre-wrap font-mono text-xs text-ink/80">{ocr.text}</pre></Collapse>}
-          <Collapse title="Extracted bill data"><pre className="max-h-80 overflow-auto font-mono text-xs text-ink/80">{JSON.stringify(bill, null, 2)}</pre></Collapse>
+          {ocr && ocr.method !== "Pasted text" && <Collapse title="Text read from your bill"><pre className="max-h-80 overflow-auto whitespace-pre-wrap font-mono text-xs text-ink/80">{ocr.text}</pre></Collapse>}
+          <Collapse title="Bill details"><BillDetails bill={bill} /></Collapse>
         </div>
         <div className="space-y-6">
-          {comp ? <><BillSummary comp={comp} /><ComplaintEditor comp={comp} disco={bill.disco} /></> : <Card title="Drafting your complaint…"><p className="text-sm text-muted">The complaint agent is writing.</p></Card>}
+          {comp ? <><BillSummary comp={comp} /><ComplaintEditor comp={comp} disco={bill.disco} /></> : <Card title="Drafting your complaint…"><p className="text-sm text-muted">This takes a few seconds.</p></Card>}
         </div>
       </div>
     </div>
+  )
+}
+
+function BillDetails({ bill }: { bill: Bill }) {
+  const units = (n?: number) => (n == null ? null : `${n.toLocaleString("en-PK")} units`)
+  const rows: [string, React.ReactNode][] = [
+    ["Company", bill.disco], ["Consumer", bill.consumer_name], ["Reference no.", bill.reference_no],
+    ["Tariff", bill.tariff_category], ["Bill month", bill.billing_month],
+    ["Meter read", bill.previous_reading_date && bill.reading_date ? `${bill.previous_reading_date} to ${bill.reading_date}` : bill.reading_date],
+    ["Readings", bill.previous_reading != null && bill.present_reading != null ? `${bill.previous_reading} to ${bill.present_reading}` : null],
+    ["Units billed", units(bill.units_billed)], ["Issued", bill.issue_date], ["Due", bill.due_date],
+    ...[...(bill.charges ?? []), ...(bill.taxes ?? [])].map((c) => [c.name, rs(c.amount)] as [string, React.ReactNode]),
+    ["Late payment surcharge", bill.late_payment_surcharge ? rs(bill.late_payment_surcharge) : null],
+    ["Arrears", bill.arrears ? rs(bill.arrears) : null],
+    ["Payable by due date", bill.payable_within_due_date != null ? rs(bill.payable_within_due_date) : null],
+    ["Payable after due date", bill.payable_after_due_date != null ? rs(bill.payable_after_due_date) : null],
+  ]
+  return (
+    <dl className="divide-y divide-line text-sm">
+      {rows.filter(([, v]) => v != null && v !== "").map(([k, v], i) => (
+        <div key={i} className="flex justify-between gap-4 py-2"><dt className="text-muted">{k}</dt><dd className="text-right font-medium text-ink">{v}</dd></div>
+      ))}
+    </dl>
   )
 }
 
@@ -149,7 +172,7 @@ function ContractReport({ r }: { r: ContractResult }) {
         </div>
         <div className="space-y-6">
           <Card kicker="Before you sign" title="Questions for your lawyer">
-            {exp ? <ol className="list-decimal space-y-2 pl-5 text-sm text-ink/85">{exp.lawyer_questions.map((q, i) => <li key={i}>{q}</li>)}</ol> : <p className="text-sm text-muted">The explainer agent is working…</p>}
+            {exp ? <ol className="list-decimal space-y-2 pl-5 text-sm text-ink/85">{exp.lawyer_questions.map((q, i) => <li key={i}>{q}</li>)}</ol> : <p className="text-sm text-muted">Preparing your questions…</p>}
           </Card>
           <Card kicker="Grounding" title="Laws consulted">
             <div className="flex flex-wrap gap-2">{risk.retrieved_laws.map((l) => <span key={l} className="rounded-full bg-neel/25 px-3 py-1 text-xs text-neel-deep">{l}</span>)}</div>

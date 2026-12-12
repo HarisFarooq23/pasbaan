@@ -9,7 +9,7 @@ const urdu = Noto_Nastaliq_Urdu({ variable: "--font-urdu-face", subsets: ["arabi
 
 export const metadata: Metadata = {
   title: "Pasbaan · پاسبان",
-  description: "AI guardian against unfair electricity bills and one-sided contracts: NEPRA bill auditor + contract risk detector.",
+  description: "Check your electricity bill for overcharges and your contracts for unfair terms, explained in English, Urdu and Roman Urdu.",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

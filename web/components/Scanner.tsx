@@ -8,14 +8,14 @@ import { useUpgrade } from "./upgrade"
 import { Button, Dropzone, ErrorBox, Pipeline, cx, rs, type Step } from "./ui"
 
 const BASE: Step[] = [
-  { key: "read", label: "Read & detect", state: "idle" },
-  { key: "extract", label: "Extract", state: "idle" },
+  { key: "read", label: "Reading document", state: "idle" },
+  { key: "extract", label: "Finding the details", state: "idle" },
   { key: "verify", label: "Check against law", state: "idle" },
   { key: "write", label: "Write it up", state: "idle" },
 ]
 const LABELS: Record<Kind, string[]> = {
-  bill: ["Read & detect", "Extraction agent", "Verification agent", "Complaint agent"],
-  contract: ["Read & detect", "Clause agent", "Risk agent (RAG)", "Explainer agent"],
+  bill: ["Reading document", "Reading your bill", "Checking NEPRA rules", "Writing your complaint"],
+  contract: ["Reading document", "Finding every clause", "Checking Pakistani law", "Explaining it simply"],
 }
 
 export default function Scanner() {
@@ -40,16 +40,16 @@ export default function Scanner() {
     setBusy(true); setError(""); setResult(null); setOpenId(null); setIsSample(sample); setSteps(BASE)
     let current = "read"
     try {
-      set("read", "running", "OCR + document type…")
+      set("read", "running", "Reading your document…")
       const { ocr, kind } = await api.read(input)
       label(kind)
-      set("read", "done", `${kind === "bill" ? "Electricity bill" : "Contract"} · ${ocr.method}`)
+      set("read", "done", kind === "bill" ? "Electricity bill" : "Contract")
       let final: ScanResult
       if (kind === "bill") {
         current = "extract"; set("extract", "running")
         const bill = await api.bill.extract(ocr, input.file)
         setResult({ kind, ocr, bill }); set("extract", "done", `${bill.disco ?? "Bill"} · ${bill.units_billed ?? "?"} units`)
-        current = "verify"; set("verify", "running", "NEPRA rule engine + AI…")
+        current = "verify"; set("verify", "running", "Checking every charge…")
         const verification = await api.bill.verify(bill)
         setResult({ kind, ocr, bill, verification }); set("verify", "done", `${verification.issues.length} issues · ${rs(verification.total_estimated_overcharge_rs)}`)
         current = "write"; set("write", "running")
@@ -60,7 +60,7 @@ export default function Scanner() {
         current = "extract"; set("extract", "running")
         const extracted = await api.contract.clauses(ocr.text)
         setResult({ kind, ocr, extracted }); set("extract", "done", `${extracted.document_type} · ${extracted.clauses.length} clauses`)
-        current = "verify"; set("verify", "running", "Retrieving Pakistani law…")
+        current = "verify"; set("verify", "running", "Checking every clause…")
         const risk = await api.contract.risk(extracted)
         setResult({ kind, ocr, extracted, risk }); set("verify", "done", `Risk ${risk.overall_risk_score}/100`)
         current = "write"; set("write", "running")
@@ -136,7 +136,7 @@ export default function Scanner() {
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h3 className="font-display text-2xl text-ink">Scan a document</h3>
-                <p className="text-sm text-muted">Electricity bill or contract: Pasbaan works out which it is.</p>
+                <p className="text-sm text-muted">Upload an electricity bill or a contract.</p>
               </div>
               {signedIn && acct.remaining <= 0 && <Button onClick={openUpgrade}>Upgrade to keep scanning</Button>}
             </div>

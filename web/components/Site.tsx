@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { API } from "@/lib/api"
 import { FREE_LIMIT, useAccount, type Plan } from "@/lib/account"
 import Scanner, { GoogleG } from "./Scanner"
 import { Button, cx } from "./ui"
@@ -48,10 +47,6 @@ function Wordmark() {
 function Nav() {
   const acct = useAccount()
   const [menu, setMenu] = React.useState(false)
-  const [api, setApi] = React.useState<"ok" | "down" | "checking">("checking")
-  React.useEffect(() => {
-    fetch(API + "/api/health").then((r) => setApi(r.ok ? "ok" : "down")).catch(() => setApi("down"))
-  }, [])
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5">
@@ -62,7 +57,6 @@ function Nav() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          {api === "down" && <span title="Start the Python API on port 8000" className="hidden font-mono text-[10px] uppercase tracking-[.16em] text-red-600 sm:inline">API offline</span>}
           {acct.profile ? (
             <div className="relative">
               <button onClick={() => setMenu((m) => !m)} className="flex items-center gap-2 rounded-full border border-line bg-paper py-1 pr-3 pl-1 text-sm">
@@ -91,7 +85,7 @@ function Nav() {
       </div>
       {acct.mode === "demo" && (
         <p className="bg-ink py-1 text-center font-mono text-[10px] uppercase tracking-[.18em] text-white/80">
-          Demo mode: add your Firebase keys to web/.env.local to turn on Google sign-in and cloud history
+          Preview mode · your account and history are kept on this device
         </p>
       )}
     </header>
@@ -195,8 +189,8 @@ function SectionHead({ kicker, title, sub }: { kicker: string; title: React.Reac
 
 function How() {
   const steps = [
-    ["01", "Upload", "Snap a photo of your bill or drop in a contract PDF. Pasbaan reads it with OCR and works out what kind of document it is."],
-    ["02", "AI agents check it", "Specialised agents pull out every number and clause, then check them against NEPRA billing rules and Pakistani contract law. Arithmetic is done by a rule engine, so nothing is guessed."],
+    ["01", "Upload", "Snap a photo of your electricity bill or drop in a contract. A phone photo, a scan or a PDF all work."],
+    ["02", "We check every line", "Every unit, charge, tax and clause is checked against NEPRA billing rules and Pakistani contract law, and every figure is recalculated."],
     ["03", "Act on it", "Get a clear report in English, Urdu or Roman Urdu, a complaint email ready for your DISCO and NEPRA, or fairer wording to negotiate and questions for your lawyer."],
   ]
   return (
@@ -232,7 +226,7 @@ function Features() {
     ["scale", "Contract risk scan", "Flags one-sided terms such as non-competes, penalties, deposit traps, no-court clauses and unilateral changes, each with the section of law cited."],
     ["lang", "Speaks your language", "Every finding is explained in plain English, Urdu script and Roman Urdu, written for a shopkeeper, not a lawyer."],
     ["mail", "Complaints written for you", "A formal, firm complaint addressed to your DISCO with NEPRA copied, citing the rule for each problem. Edit, copy or send."],
-    ["eye", "Reads any photo", "OCR handles phone photos, scans and PDFs. Digital PDFs are read exactly from their text layer."],
+    ["eye", "Works with any photo", "Crumpled bill, blurry phone photo, scanned contract or PDF. Upload it as it is."],
     ["lock", "Private history", "Every scan is saved to your own account so you can track disputes month to month. Only you can see it."],
   ]
   return (
@@ -251,7 +245,7 @@ function Features() {
           ))}
         </div>
         <div className="mt-12 grid grid-cols-2 gap-4 rounded-3xl bg-ink p-8 text-center text-white md:grid-cols-4">
-          {[["8", "automatic bill checks"], ["6", "specialised AI agents"], ["3", "languages"], ["~10s", "per document"]].map(([n, l]) => (
+          {[["8", "automatic bill checks"], ["11", "DISCOs covered"], ["3", "languages"], ["~10s", "per document"]].map(([n, l]) => (
             <div key={l}><p className="font-display text-4xl text-rose">{n}</p><p className="mt-1 font-mono text-[10px] uppercase tracking-[.2em] text-white/60">{l}</p></div>
           ))}
         </div>
@@ -299,7 +293,7 @@ function Pricing() {
             )
           })}
         </div>
-        <p className="mt-6 text-center text-xs text-muted">Pay with JazzCash, Easypaisa or card. Cancel anytime.</p>
+        <p className="mt-6 text-center text-xs text-muted">JazzCash, Easypaisa and card payments coming soon. Cancel anytime.</p>
       </div>
     </section>
   )
@@ -340,11 +334,11 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
               ))}
             </div>
             <p className="mt-5 rounded-xl bg-sand/60 px-4 py-3 text-xs leading-relaxed text-ink/75">
-              <b>Beta:</b> JazzCash, Easypaisa and card payments are being connected. During the beta, plans activate instantly with no charge.
+              <b>Early access:</b> JazzCash, Easypaisa and card payments open soon. Until then, your plan starts today at no charge.
             </p>
             <div className="mt-5 flex gap-3">
               <Button variant="ghost" className="flex-1" onClick={onClose}>Not now</Button>
-              <Button className="flex-1" disabled={busy} onClick={activate}>{acct.uid ? "Activate (beta, free)" : <><GoogleG /> Sign in first</>}</Button>
+              <Button className="flex-1" disabled={busy} onClick={activate}>{acct.uid ? "Start my plan" : <><GoogleG /> Sign in first</>}</Button>
             </div>
           </>
         )}
@@ -358,7 +352,7 @@ function Faq() {
   const qs = [
     ["Is this legal advice?", "No. Pasbaan gives general information based on NEPRA's Consumer Service Manual and Pakistani statutes, so you know what to question and what to ask. For a binding opinion, speak to a qualified lawyer. Pasbaan gives you the questions to ask."],
     ["Which bills does it work with?", "Bills from every DISCO: LESCO, IESCO, PESCO, FESCO, GEPCO, MEPCO, HESCO, SEPCO, QESCO, TESCO and K-Electric. Photos, scans and PDFs all work."],
-    ["What kinds of contracts?", "Rent and tenancy agreements, job offers and employment contracts, freelance and service agreements, NDAs and more. Pasbaan detects the type automatically."],
+    ["What kinds of contracts?", "Rent and tenancy agreements, job offers and employment contracts, freelance and service agreements, NDAs and more. Just upload it and Pasbaan recognises what it is."],
     ["Where are my documents stored?", "Pasbaan saves the findings of each scan to your private account so you can see your history. Only you can read it, and you can delete any scan."],
     ["What happens after 5 free scans?", "You can keep viewing your history for free. To scan more documents, upgrade to Pro for Rs 299 a month and cancel anytime."],
   ]
