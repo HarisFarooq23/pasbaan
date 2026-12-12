@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
-/* Pasbaan palette: warm paper and ink, after the cover and ring heroes.
-   The door gate keeps its own "gulabi" colours; nothing here reaches it. */
+/* Pasbaan palette, taken from the sky scene: sky blue, cream, ink. The door gate keeps its own
+   "gulabi" colours; nothing here reaches it. */
 @theme inline {
-  --color-background: #e7e3d9;
-  --color-foreground: #121212;
-  --color-ink: #121212;
-  --color-muted: #5f5c56;
-  --color-paper: #f2efe8;
-  --color-sand: #dcd7cb;
-  --color-line: #cdc7b9;
-  --color-accent: #121212;
-  --color-accent-deep: #000000;
-  --color-highlight: #f2c230;
-  --color-neel: #cfc8b8;
-  --color-neel-deep: #3b3934;
-  --color-brass: #9a8f78;
-  --color-rose: #e7e3d9;
+  --color-background: #f4ead3;
+  --color-foreground: #22201b;
+  --color-ink: #22201b;
+  --color-muted: #6f6656;
+  --color-paper: #f4ead3;
+  --color-sand: #efe1c2;
+  --color-line: #d2cab6;
+  --color-sky: #3c8eb1;
+  --color-accent: #3c8eb1;
+  --color-accent-deep: #1d2a30;
+  --color-neel: #3c8eb1;
+  --color-neel-deep: #1d2a30;
+  --color-brass: #6f6656;
+  --color-rose: #f4ead3;
 
-  --font-sans: var(--font-sans-face), system-ui, sans-serif;
-  --font-display: var(--font-cover-face), "Inter Tight", var(--font-sans-face), sans-serif;
-  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  --font-sans: var(--font-courier-face), "Courier Prime", "Courier New", monospace;
+  --font-display: var(--font-barlow-face), "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-mono: var(--font-barlow-face), "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-hand: var(--font-hand-face), "Cedarville Cursive", "Segoe Script", cursive;
   --font-urdu: var(--font-urdu-face), "Noto Naskh Arabic", serif;
 }
 
@@ -31,20 +32,17 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Paper behind the site, with the faintest grain */
-.pasbaan-bg {
-  background-color: var(--color-background);
-  background-image: radial-gradient(circle at 1px 1px, rgba(18, 18, 18, 0.05) 1px, transparent 0);
-  background-size: 22px 22px;
-}
+/* Cream behind the site, continuing the sky scene's tab */
+.pasbaan-bg { background-color: var(--color-background); }
 
-/* Inter Tight headlines, set tight like the cover; emphasis gets a highlighter stroke like the ring cards.
+/* Headlines set like the sky scene: condensed, lowercase, emphasis handwritten in sky blue.
    In the base layer so utilities on an element still win. */
 @layer base {
-  .font-display { font-weight: 500; letter-spacing: -0.035em; }
-  .font-display em {
-    font-style: italic;
-    background: linear-gradient(transparent 62%, var(--color-highlight) 62%, var(--color-highlight) 92%, transparent 92%);
-    padding: 0 0.06em;
-  }
+  .font-display { font-weight: 500; letter-spacing: -0.015em; }
+  h1.font-display, h2.font-display { text-transform: lowercase; line-height: 0.95; }
+  .font-display em { font-family: var(--font-hand); font-style: normal; font-weight: 400; color: var(--color-sky); text-transform: none; letter-spacing: 0; }
+  .font-mono { font-weight: 600; }
 }
+
+/* the sky scene sits under the site nav */
+.sdf-root.pasbaan-hero .sdf-copy { padding-top: 112px; }

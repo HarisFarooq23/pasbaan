@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <!-- Pasbaan sky plate: flat sky (#3c8eb1, the scene colour), a grass ridge, an electricity pole,
+       and a shopkeeper sitting with his bill beside him, looking up-left where the doodles draw. -->
+  <rect width="1536" height="1024" fill="#3c8eb1"/>
+
+  <!-- far hills -->
+  <path d="M0 860 C240 812 470 770 720 768 C960 766 1120 716 1300 706 C1410 700 1480 708 1536 714 L1536 1024 L0 1024 Z" fill="#4f8f5a"/>
+  <!-- front ridge -->
+  <path d="M0 1024 L0 968 C250 912 540 832 840 796 C990 780 1130 774 1260 782 C1380 790 1470 804 1536 814 L1536 1024 Z" fill="#6aa65a"/>
+  <path d="M0 990 C300 930 600 860 880 830 C1060 812 1260 816 1536 846 L1536 1024 L0 1024 Z" fill="#5f9a50" opacity=".55"/>
+
+  <!-- grass tufts along the ridge -->
+  <g stroke="#4c8441" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M760 806 l-6 -16 M770 804 l2 -20 M780 806 l8 -15"/>
+    <path d="M900 790 l-5 -14 M909 788 l2 -18 M918 790 l7 -13"/>
+    <path d="M1210 782 l-5 -15 M1219 780 l2 -19 M1228 782 l7 -14"/>
+    <path d="M1420 800 l-5 -14 M1429 798 l2 -18 M1438 800 l7 -13"/>
+    <path d="M640 840 l-6 -15 M650 838 l2 -19 M660 840 l8 -14"/>
+  </g>
+  <!-- small cream flowers -->
+  <g fill="#f4ead3">
+    <circle cx="820" cy="826" r="5"/><circle cx="836" cy="834" r="4"/><circle cx="1180" cy="806" r="5"/>
+    <circle cx="1300" cy="812" r="4"/><circle cx="1490" cy="836" r="5"/><circle cx="700" cy="858" r="4"/>
+  </g>
+
+  <!-- electricity pole with three wires running off to the right -->
+  <g>
+    <rect x="1322" y="372" width="18" height="430" rx="4" fill="#6b4f36"/>
+    <rect x="1262" y="414" width="138" height="13" rx="3" fill="#5a4230"/>
+    <rect x="1276" y="398" width="9" height="17" rx="2" fill="#f4ead3"/>
+    <rect x="1327" y="398" width="9" height="17" rx="2" fill="#f4ead3"/>
+    <rect x="1378" y="398" width="9" height="17" rx="2" fill="#f4ead3"/>
+    <g stroke="#22201b" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M1280 400 Q1420 470 1536 452"/>
+      <path d="M1331 400 Q1440 452 1536 436"/>
+      <path d="M1382 400 Q1460 436 1536 420"/>
+    </g>
+    <!-- a sparrow on the crossarm -->
+    <path d="M1300 414 c-2 -14 12 -22 22 -14 l10 -4 -6 8 c2 8 -6 12 -14 12 z" fill="#22201b"/>
+    <!-- the meter box on the pole -->
+    <rect x="1306" y="600" width="50" height="62" rx="6" fill="#f4ead3"/>
+    <circle cx="1331" cy="624" r="13" fill="none" stroke="#22201b" stroke-width="3"/>
+    <path d="M1331 624 l7 -7" stroke="#22201b" stroke-width="3" stroke-linecap="round"/>
+    <rect x="1316" y="644" width="30" height="8" rx="2" fill="#22201b"/>
+  </g>
+
+  <!-- shadow under the figure -->
+  <ellipse cx="1060" cy="782" rx="120" ry="12" fill="#4c8441" opacity=".7"/>
+
+  <!-- the bill on the grass, held down by a stone -->
+  <g transform="rotate(-9 1180 768)">
+    <rect x="1150" y="728" width="66" height="84" rx="3" fill="#ffffff"/>
+    <g stroke="#6f6656" stroke-width="3" stroke-linecap="round">
+      <path d="M1160 744 h44 M1160 756 h34 M1160 768 h40 M1160 780 h28"/>
+    </g>
+    <rect x="1158" y="790" width="42" height="9" fill="#f2c230"/>
+  </g>
+  <ellipse cx="1196" cy="742" rx="17" ry="11" fill="#8a8476"/>
+
+  <!-- the shopkeeper, side on, knees up, looking up and to the left -->
+  <g>
+    <!-- far leg -->
+    <path d="M1092 768 L1034 712 L1010 772" fill="none" stroke="#5c5548" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- kurta -->
+    <path d="M1046 774 L1128 774 C1126 742 1122 712 1114 690 C1104 660 1090 648 1074 648 C1056 650 1046 664 1044 692 C1042 720 1044 748 1046 774 Z" fill="#f4ead3"/>
+    <!-- near leg, trousers -->
+    <path d="M1100 772 L1046 716 L1026 776" fill="none" stroke="#6f6656" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- sandals -->
+    <ellipse cx="1012" cy="780" rx="22" ry="8" fill="#22201b"/>
+    <ellipse cx="1030" cy="783" rx="22" ry="8" fill="#3b362d"/>
+    <!-- arm round the knees -->
+    <path d="M1082 670 C1076 700 1060 716 1042 722" fill="none" stroke="#efe1c2" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="1040" cy="722" r="11" fill="#c58c62"/>
+    <!-- waistcoat -->
+    <path d="M1060 660 C1052 690 1054 740 1058 772 L1086 772 C1084 730 1084 694 1090 660 C1080 652 1068 652 1060 660 Z" fill="#2c5f78"/>
+    <!-- neck and head, tilted back to look up -->
+    <rect x="1064" y="626" width="20" height="28" rx="8" fill="#b67d55"/>
+    <circle cx="1080" cy="604" r="31" fill="#22201b"/>
+    <circle cx="1066" cy="610" r="26" fill="#c58c62"/>
+    <path d="M1056 592 C1066 574 1090 572 1104 586 C1100 594 1080 596 1062 600 Z" fill="#22201b"/>
+    <!-- topi -->
+    <path d="M1054 584 C1058 566 1098 560 1108 578 L1104 588 C1090 580 1068 580 1056 590 Z" fill="#f4ead3"/>
+    <!-- face: eye, nose, moustache -->
+    <circle cx="1050" cy="604" r="3.2" fill="#22201b"/>
+    <path d="M1042 610 L1035 618 L1043 620" fill="none" stroke="#9c6a47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1040 626 C1046 624 1052 625 1056 628" fill="none" stroke="#22201b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="1088" cy="612" r="6" fill="#b67d55"/>
+  </g>
+</svg>

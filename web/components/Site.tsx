@@ -2,9 +2,8 @@
 
 import * as React from "react"
 import { FREE_LIMIT, useAccount, type Plan } from "@/lib/account"
-import CoverBleed from "./CoverBleed"
-import HaloRingHero from "./HaloRingHero"
 import Scanner, { GoogleG } from "./Scanner"
+import SkyDoodle from "./SkyDoodle"
 import { Button, cx } from "./ui"
 import { UpgradeCtx, useUpgrade } from "./upgrade"
 
@@ -13,7 +12,7 @@ const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavio
 /** Everything behind the doors. `opened` turns true once the gate has fully opened. */
 export default function Site({ opened }: { opened: boolean }) {
   const [upgradeOpen, setUpgradeOpen] = React.useState(false)
-  // the ring hero carries its own nav; the site nav slides in once the hero has scrolled away
+  // the nav sits on the sky while the hero is in view, then turns cream
   const heroRef = React.useRef<HTMLDivElement>(null)
   const [pastHero, setPastHero] = React.useState(false)
   React.useEffect(() => {
@@ -26,17 +25,16 @@ export default function Site({ opened }: { opened: boolean }) {
   return (
     <UpgradeCtx.Provider value={() => setUpgradeOpen(true)}>
       <div className="pasbaan-bg min-h-svh text-ink">
-        <Nav show={pastHero} />
+        <Nav show={opened} onSky={!pastHero} />
         <div ref={heroRef} id="top">
-          <HaloRingHero play={opened} navRight={<AccountMenu />} />
+          <SkyDoodle active={opened} className="pasbaan-hero" />
         </div>
-        <CoverBleed />
         <Trust />
         <How />
         <Features />
-        <section id="scan" className="scroll-mt-20 border-y border-line bg-paper/50 py-20">
+        <section id="scan" className="scroll-mt-20 border-y border-line bg-sand/50 py-20">
           <div className="mx-auto max-w-7xl px-5">
-            <SectionHead kicker="Workspace" title={<>Scan a document. <em className="text-accent">Know where you stand.</em></>} sub="Upload a bill or a contract. Every scan is saved privately to your account." />
+            <SectionHead kicker="Workspace" title={<>Scan a document. <em>Know where you stand.</em></>} sub="Upload a bill or a contract. Every scan is saved privately to your account." />
             <Scanner />
           </div>
         </section>
@@ -50,41 +48,43 @@ export default function Site({ opened }: { opened: boolean }) {
 }
 
 // ---------------------------------------------------------------- nav
-function Wordmark() {
+function Wordmark({ onSky = false }: { onSky?: boolean }) {
   return (
     <span className="flex items-baseline gap-2">
-      <span className="font-display text-lg font-medium tracking-tight text-ink">Pasbaan</span>
-      <span lang="ur" className="font-urdu text-base text-ink/55">پاسبان</span>
+      <span className={cx("font-display text-2xl font-semibold lowercase", onSky ? "text-paper" : "text-ink")}>pasbaan</span>
+      <span lang="ur" className={cx("font-urdu text-base", onSky ? "text-paper/75" : "text-muted")}>پاسبان</span>
     </span>
   )
 }
 
-/** Sign in, or the signed-in user's menu. Used in the hero nav and the site nav. */
-function AccountMenu() {
+const LABEL = "font-mono text-[13px] font-semibold uppercase tracking-[.16em]"
+
+/** Sign in, or the signed-in user's menu. */
+function AccountMenu({ onSky = false }: { onSky?: boolean }) {
   const acct = useAccount()
   const [menu, setMenu] = React.useState(false)
   if (!acct.profile) {
     return (
-      <div className="flex items-center gap-3">
-        <button onClick={acct.signIn} className="hidden text-[13px] font-medium text-ink/75 hover:text-ink sm:block">Sign in</button>
-        <Button onClick={() => go("scan")} className="h-9 px-4 py-0 text-[13px]">Start free</Button>
+      <div className="flex items-center gap-5">
+        <button onClick={acct.signIn} className={cx(LABEL, "hidden sm:block", onSky ? "text-paper/85 hover:text-paper" : "text-ink/70 hover:text-ink")}>Sign in</button>
+        <button onClick={() => go("scan")} className={cx(LABEL, "h-9 rounded-full px-4 transition", onSky ? "bg-paper text-ink hover:bg-sand" : "bg-sky text-paper hover:bg-accent-deep")}>Start free</button>
       </div>
     )
   }
   return (
     <div className="relative">
-      <button onClick={() => setMenu((m) => !m)} className="flex items-center gap-2 rounded-full border border-line bg-paper py-1 pr-3 pl-1 text-[13px]">
+      <button onClick={() => setMenu((m) => !m)} className={cx("flex items-center gap-2 rounded-full border py-1 pr-3 pl-1", LABEL, onSky ? "border-paper/40 bg-paper/10 text-paper" : "border-line bg-paper text-ink")}>
         {acct.profile.photo ? <img src={acct.profile.photo} alt="" className="size-7 rounded-full" referrerPolicy="no-referrer" /> : <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-bold text-paper">{acct.profile.name[0] ?? "U"}</span>}
         <span className="hidden max-w-28 truncate sm:inline">{acct.profile.name.split(" ")[0]}</span>
       </button>
       {menu && (
-        <div className="absolute right-0 z-10 mt-2 w-60 rounded-2xl border border-line bg-paper p-2 text-left shadow-xl" onMouseLeave={() => setMenu(false)}>
-          <p className="px-3 pt-2 text-sm font-semibold">{acct.profile.name}</p>
+        <div className="absolute right-0 z-10 mt-2 w-64 rounded-2xl border border-line bg-paper p-2 text-left text-ink shadow-xl" onMouseLeave={() => setMenu(false)}>
+          <p className="px-3 pt-2 text-sm font-bold">{acct.profile.name}</p>
           <p className="truncate px-3 pb-2 text-xs text-muted">{acct.profile.email}</p>
-          <p className="border-t border-line px-3 py-2 text-xs text-muted">
+          <p className="border-t border-dashed border-line px-3 py-2 text-xs text-muted">
             {acct.profile.plan === "free" ? `${acct.remaining} of ${FREE_LIMIT} free scans left` : `${acct.profile.plan} plan · unlimited`}
           </p>
-          <button onClick={() => { setMenu(false); go("scan") }} className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-sand/60">My documents</button>
+          <button onClick={() => { setMenu(false); go("scan") }} className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-sand">My documents</button>
           <button onClick={() => { setMenu(false); acct.signOut() }} className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50">Sign out</button>
         </div>
       )}
@@ -92,21 +92,27 @@ function AccountMenu() {
   )
 }
 
-function Nav({ show }: { show: boolean }) {
+function Nav({ show, onSky }: { show: boolean; onSky: boolean }) {
   const acct = useAccount()
   return (
-    <header className={cx("fixed inset-x-0 top-0 z-40 bg-background/85 backdrop-blur-md transition duration-300", show ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0")}>
+    <header
+      className={cx(
+        "fixed inset-x-0 top-0 z-40 transition duration-300",
+        onSky ? "bg-sky/90 backdrop-blur-md" : "border-b border-dashed border-line bg-background/90 backdrop-blur-md",
+        show ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0",
+      )}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5">
-        <button onClick={() => go("top")} className="shrink-0"><Wordmark /></button>
-        <nav className="hidden h-9 items-center gap-6 rounded-full bg-[#151515] px-5 text-[13px] text-[#f2efe8] md:flex">
+        <button onClick={() => go("top")} className="shrink-0"><Wordmark onSky={onSky} /></button>
+        <nav className={cx("hidden items-center gap-7 md:flex", LABEL)}>
           {[["how", "How it works"], ["features", "Features"], ["scan", "Scan"], ["pricing", "Pricing"], ["faq", "FAQ"]].map(([id, l]) => (
-            <button key={id} onClick={() => go(id)} className="opacity-80 transition hover:opacity-100">{l}</button>
+            <button key={id} onClick={() => go(id)} className={cx("transition", onSky ? "text-paper/80 hover:text-paper" : "text-ink/65 hover:text-ink")}>{l}</button>
           ))}
         </nav>
-        <AccountMenu />
+        <AccountMenu onSky={onSky} />
       </div>
       {acct.mode === "demo" && (
-        <p className="bg-ink py-1 text-center font-mono text-[10px] uppercase tracking-[.18em] text-paper/80">
+        <p className="bg-ink py-1 text-center font-mono text-[11px] uppercase tracking-[.16em] text-paper/80">
           Preview mode · your account and history are kept on this device
         </p>
       )}
@@ -146,7 +152,7 @@ function How() {
   return (
     <section id="how" className="scroll-mt-20 py-24">
       <div className="mx-auto max-w-7xl px-5">
-        <SectionHead kicker="How it works" title={<>From paper to <em className="text-accent">proof</em> in seconds</>} />
+        <SectionHead kicker="How it works" title={<>From paper to <em>proof</em> in seconds</>} />
         <div className="grid gap-6 md:grid-cols-3">
           {steps.map(([n, t, d]) => (
             <div key={n} className="relative rounded-3xl border border-line bg-paper p-7">
@@ -182,7 +188,7 @@ function Features() {
   return (
     <section id="features" className="scroll-mt-20 pb-24">
       <div className="mx-auto max-w-7xl px-5">
-        <SectionHead kicker="Features" title={<>One guardian for the papers <em className="text-accent">that cost you</em></>} />
+        <SectionHead kicker="Features" title={<>One guardian for the papers <em>that cost you</em></>} />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(([icon, t, d]) => (
             <div key={t} className="rounded-3xl border border-line bg-paper p-6 transition hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-25px_rgba(34,22,26,.4)]">
@@ -194,9 +200,9 @@ function Features() {
             </div>
           ))}
         </div>
-        <div className="mt-12 grid grid-cols-2 gap-4 rounded-3xl bg-ink p-8 text-center text-white md:grid-cols-4">
+        <div className="mt-12 grid grid-cols-2 gap-4 rounded-3xl bg-sky p-8 text-center text-paper md:grid-cols-4">
           {[["8", "automatic bill checks"], ["11", "DISCOs covered"], ["3", "languages"], ["~10s", "per document"]].map(([n, l]) => (
-            <div key={l}><p className="font-display text-4xl text-rose">{n}</p><p className="mt-1 font-mono text-[10px] uppercase tracking-[.2em] text-white/60">{l}</p></div>
+            <div key={l}><p className="font-display text-5xl text-paper">{n}</p><p className="mt-1 font-mono text-[11px] uppercase tracking-[.16em] text-paper/80">{l}</p></div>
           ))}
         </div>
       </div>
@@ -225,13 +231,13 @@ function Pricing() {
   return (
     <section id="pricing" className="scroll-mt-20 py-24">
       <div className="mx-auto max-w-6xl px-5">
-        <SectionHead kicker="Pricing" title={<>Less than one <em className="text-accent">wrong late fee</em></>} sub="Start free. Upgrade when Pasbaan has already paid for itself." />
+        <SectionHead kicker="Pricing" title={<>Less than one <em>wrong late fee</em></>} sub="Start free. Upgrade when Pasbaan has already paid for itself." />
         <div className="grid gap-6 md:grid-cols-3">
           {PLANS.map((p) => {
             const current = acct.profile?.plan === p.id
             return (
-              <div key={p.id} className={cx("relative flex flex-col rounded-3xl border p-7", p.hot ? "border-accent bg-paper shadow-[0_30px_60px_-30px_rgba(224,34,109,.5)]" : "border-line bg-paper/70")}>
-                {p.hot && <span className="absolute -top-3 left-7 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white">Most popular</span>}
+              <div key={p.id} className={cx("relative flex flex-col rounded-3xl border p-7", p.hot ? "border-accent bg-paper shadow-[0_30px_60px_-30px_rgba(60,142,177,.45)]" : "border-line bg-paper/70")}>
+                {p.hot && <span className="absolute -top-3 left-7 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-paper">Most popular</span>}
                 <h3 className="font-display text-2xl text-ink">{p.name}</h3>
                 <p className="mt-1 text-sm text-muted">{p.blurb}</p>
                 <p className="mt-5"><span className="font-display text-5xl text-ink">{p.price}</span> <span className="text-sm text-muted">{p.per}</span></p>
@@ -325,13 +331,17 @@ function Faq() {
 
 function Footer() {
   return (
-    <footer className="border-t border-line bg-paper/60">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-10 md:flex-row md:items-center md:justify-between">
-        <div>
+    <footer className="mx-auto max-w-7xl px-5">
+      <div className="flex flex-col gap-4 border-t border-dashed border-line py-8 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-6">
           <Wordmark />
-          <p className="mt-1 text-sm text-muted">Your guardian against unfair bills and one-sided contracts.</p>
+          <span className="font-hand text-xl text-ink">aap ka pasbaan.</span>
         </div>
-        <p className="max-w-md text-xs text-muted md:text-right">General information, not legal advice. Check findings against the latest NEPRA notifications and consult a qualified lawyer before acting. © 2026 Pasbaan</p>
+        <p className="max-w-md text-xs leading-relaxed text-muted md:text-center">General information, not legal advice. Check findings against the latest NEPRA notifications and consult a qualified lawyer before acting.</p>
+        <div className={cx(LABEL, "flex items-center gap-6 text-muted")}>
+          <span>© 2026 Pasbaan</span>
+          <button onClick={() => go("top")} className="text-ink hover:underline hover:underline-offset-4">Back to top ↑</button>
+        </div>
       </div>
     </footer>
   )

@@ -61,7 +61,7 @@ export function Pipeline({ steps }: { steps: Step[] }) {
           <span
             className={cx(
               "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full font-mono text-[11px]",
-              s.state === "done" ? "bg-emerald-600 text-white" : s.state === "error" ? "bg-red-600 text-white" : s.state === "running" ? "bg-accent text-white" : "bg-sand text-muted",
+              s.state === "done" ? "bg-emerald-600 text-white" : s.state === "error" ? "bg-red-600 text-white" : s.state === "running" ? "bg-accent text-paper" : "bg-sand text-muted",
             )}
           >
             {s.state === "done" ? "✓" : s.state === "error" ? "!" : s.state === "running" ? <span className="size-2 animate-ping rounded-full bg-white" /> : i + 1}
@@ -99,7 +99,7 @@ export function Button({ variant = "primary", className, ...p }: React.ButtonHTM
       {...p}
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-accent text-white shadow-[0_6px_18px_-8px_rgba(18,18,18,.45)] hover:bg-accent-deep",
+        variant === "primary" && "bg-accent text-paper shadow-[0_6px_18px_-8px_rgba(18,18,18,.45)] hover:bg-accent-deep",
         variant === "ghost" && "border border-line bg-paper text-ink hover:border-ink/30",
         variant === "soft" && "bg-neel/30 text-neel-deep hover:bg-neel/45",
         className,

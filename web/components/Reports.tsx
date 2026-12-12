@@ -44,7 +44,7 @@ function BillReport({ r }: { r: BillResult }) {
               <p className="mt-2 font-mono text-[10px] uppercase tracking-[.18em] text-muted">NEPRA · {i.rule}</p>
             </SevCard>
           ))}
-          {ocr && ocr.method !== "Pasted text" && <Collapse title="Text read from your bill"><pre className="max-h-80 overflow-auto whitespace-pre-wrap font-mono text-xs text-ink/80">{ocr.text}</pre></Collapse>}
+          {ocr && ocr.method !== "Pasted text" && <Collapse title="Text read from your bill"><pre className="max-h-80 overflow-auto whitespace-pre-wrap font-sans text-xs text-ink/80">{ocr.text}</pre></Collapse>}
           <Collapse title="Bill details"><BillDetails bill={bill} /></Collapse>
         </div>
         <div className="space-y-6">
@@ -103,7 +103,7 @@ function ComplaintEditor({ comp, disco }: { comp: Complaint; disco?: string }) {
       <label className="font-mono text-[10px] uppercase tracking-[.2em] text-muted">Subject</label>
       <input value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 text-sm text-ink outline-none focus:border-accent" />
       <label className="font-mono text-[10px] uppercase tracking-[.2em] text-muted">Body</label>
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} className="mt-1 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 font-mono text-xs leading-relaxed text-ink outline-none focus:border-accent" />
+      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} className="mt-1 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 font-sans text-xs leading-relaxed text-ink outline-none focus:border-accent" />
       <div className="mt-3 flex flex-wrap gap-2">
         <a href={mailto}><Button>Open in email app</Button></a>
         <Button variant="ghost" onClick={() => { navigator.clipboard.writeText(`${subject}\n\n${body}`); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? "✓ Copied" : "Copy"}</Button>
