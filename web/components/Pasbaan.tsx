@@ -5,6 +5,9 @@ import DarwazaPreloader from "./DarwazaPreloader"
 import { SKIP_GATE } from "./Profile"
 import Site from "./Site"
 
+/** Phones, upright or sideways: the doors lag there, so they are left out. Same query as in globals.css. */
+const PHONE = "(max-width: 767px), (pointer: coarse) and (max-height: 500px)"
+
 /** The mark above the doorway: the name in Nastaliq. */
 function GateLogo() {
   return (
@@ -17,10 +20,12 @@ function GateLogo() {
 export default function Pasbaan() {
   const [display, setDisplay] = React.useState<string>()
   const [opened, setOpened] = React.useState(false)
-  // coming back from the profile page goes straight to the site, without the doors again
+  // phones, and anyone coming back from the profile page, go straight to the site without the doors
   const [skip, setSkip] = React.useState(false)
   React.useLayoutEffect(() => {
-    if (sessionStorage.getItem(SKIP_GATE)) { sessionStorage.removeItem(SKIP_GATE); setSkip(true); setOpened(true) }
+    const back = sessionStorage.getItem(SKIP_GATE)
+    sessionStorage.removeItem(SKIP_GATE)
+    if (back || matchMedia(PHONE).matches) { setSkip(true); setOpened(true) }
   }, [])
   React.useEffect(() => {
     if (skip && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" })

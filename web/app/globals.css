@@ -46,3 +46,8 @@ body {
 
 /* the sky scene sits under the site nav */
 .sdf-root.pasbaan-hero .sdf-copy { padding-top: 112px; }
+
+/* Phones skip the door gate (Pasbaan.tsx). This keeps it from flashing up before the script loads. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .dwz-root .dwz-gatewrap { display: none; }
+}
