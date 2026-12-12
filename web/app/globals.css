@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
-/* Pasbaan palette, taken from the Darwaza "gulabi" gate: Jaipur pink, powder blue, brass, rose, cream. */
+/* Pasbaan palette: warm paper and ink, after the cover and ring heroes.
+   The door gate keeps its own "gulabi" colours; nothing here reaches it. */
 @theme inline {
-  --color-background: #fbf6ef;
-  --color-foreground: #22161a;
-  --color-ink: #22161a;
-  --color-muted: #7a6a6e;
-  --color-paper: #fffdf9;
-  --color-sand: #f1e7da;
-  --color-line: #eadccd;
-  --color-gulabi: #e0226d;
-  --color-gulabi-deep: #b81555;
-  --color-neel: #8db3dc;
-  --color-neel-deep: #2c4f7c;
-  --color-brass: #c9a15a;
-  --color-rose: #eba9b4;
+  --color-background: #e7e3d9;
+  --color-foreground: #121212;
+  --color-ink: #121212;
+  --color-muted: #5f5c56;
+  --color-paper: #f2efe8;
+  --color-sand: #dcd7cb;
+  --color-line: #cdc7b9;
+  --color-accent: #121212;
+  --color-accent-deep: #000000;
+  --color-highlight: #f2c230;
+  --color-neel: #cfc8b8;
+  --color-neel-deep: #3b3934;
+  --color-brass: #9a8f78;
+  --color-rose: #e7e3d9;
 
   --font-sans: var(--font-sans-face), system-ui, sans-serif;
-  --font-display: var(--font-display-face), Georgia, serif;
+  --font-display: var(--font-cover-face), "Inter Tight", var(--font-sans-face), sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
   --font-urdu: var(--font-urdu-face), "Noto Naskh Arabic", serif;
 }
@@ -29,11 +31,20 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Faint jaali pattern behind the dashboard */
+/* Paper behind the site, with the faintest grain */
 .pasbaan-bg {
   background-color: var(--color-background);
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(201, 161, 90, 0.18) 1px, transparent 0),
-    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(224, 34, 109, 0.08), transparent 70%);
-  background-size: 22px 22px, 100% 100%;
+  background-image: radial-gradient(circle at 1px 1px, rgba(18, 18, 18, 0.05) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Inter Tight headlines, set tight like the cover; emphasis gets a highlighter stroke like the ring cards.
+   In the base layer so utilities on an element still win. */
+@layer base {
+  .font-display { font-weight: 500; letter-spacing: -0.035em; }
+  .font-display em {
+    font-style: italic;
+    background: linear-gradient(transparent 62%, var(--color-highlight) 62%, var(--color-highlight) 92%, transparent 92%);
+    padding: 0 0.06em;
+  }
 }

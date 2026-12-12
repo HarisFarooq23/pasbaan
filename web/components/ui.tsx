@@ -29,8 +29,8 @@ export function Card({ title, kicker, action, children, className }: {
   )
 }
 
-export function Metric({ label, value, sub, tone = "ink" }: { label: string; value: React.ReactNode; sub?: string; tone?: "ink" | "gulabi" | "neel" }) {
-  const color = { ink: "text-ink", gulabi: "text-gulabi", neel: "text-neel-deep" }[tone]
+export function Metric({ label, value, sub, tone = "ink" }: { label: string; value: React.ReactNode; sub?: string; tone?: "ink" | "accent" | "neel" }) {
+  const color = { ink: "text-ink", accent: "text-accent", neel: "text-neel-deep" }[tone]
   return (
     <div className="rounded-2xl border border-line bg-paper px-5 py-4">
       <p className="font-mono text-[10px] uppercase tracking-[.22em] text-muted">{label}</p>
@@ -52,7 +52,7 @@ export function Pipeline({ steps }: { steps: Step[] }) {
           key={s.key}
           className={cx(
             "relative flex items-start gap-3 rounded-xl border px-4 py-3 transition-colors",
-            s.state === "running" && "border-gulabi/40 bg-gulabi/5",
+            s.state === "running" && "border-accent/40 bg-accent/5",
             s.state === "done" && "border-emerald-600/25 bg-emerald-600/5",
             s.state === "error" && "border-red-600/40 bg-red-600/5",
             (s.state === "idle" || s.state === "skipped") && "border-line bg-paper",
@@ -61,7 +61,7 @@ export function Pipeline({ steps }: { steps: Step[] }) {
           <span
             className={cx(
               "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full font-mono text-[11px]",
-              s.state === "done" ? "bg-emerald-600 text-white" : s.state === "error" ? "bg-red-600 text-white" : s.state === "running" ? "bg-gulabi text-white" : "bg-sand text-muted",
+              s.state === "done" ? "bg-emerald-600 text-white" : s.state === "error" ? "bg-red-600 text-white" : s.state === "running" ? "bg-accent text-white" : "bg-sand text-muted",
             )}
           >
             {s.state === "done" ? "✓" : s.state === "error" ? "!" : s.state === "running" ? <span className="size-2 animate-ping rounded-full bg-white" /> : i + 1}
@@ -99,7 +99,7 @@ export function Button({ variant = "primary", className, ...p }: React.ButtonHTM
       {...p}
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
-        variant === "primary" && "bg-gulabi text-white shadow-[0_6px_18px_-6px_rgba(224,34,109,.6)] hover:bg-gulabi-deep",
+        variant === "primary" && "bg-accent text-white shadow-[0_6px_18px_-8px_rgba(18,18,18,.45)] hover:bg-accent-deep",
         variant === "ghost" && "border border-line bg-paper text-ink hover:border-ink/30",
         variant === "soft" && "bg-neel/30 text-neel-deep hover:bg-neel/45",
         className,
@@ -119,11 +119,11 @@ export function Dropzone({ file, onFile, hint }: { file: File | null; onFile: (f
       onDrop={(e) => { e.preventDefault(); setOver(false); onFile(e.dataTransfer.files?.[0] ?? null) }}
       className={cx(
         "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition",
-        over ? "border-gulabi bg-gulabi/5" : "border-line bg-sand/40 hover:border-gulabi/50",
+        over ? "border-accent bg-accent/5" : "border-line bg-sand/40 hover:border-accent/50",
       )}
     >
       <input ref={input} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
-      <span className="grid size-11 place-items-center rounded-full bg-paper text-gulabi shadow-sm">
+      <span className="grid size-11 place-items-center rounded-full bg-paper text-accent shadow-sm">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16" /></svg>
       </span>
       {file ? (
@@ -179,7 +179,7 @@ export function Bullets({ text }: { text: string }) {
     <div className="space-y-1.5 text-[15px] leading-relaxed text-ink">
       {lines.map((l, i) =>
         /^[-•*]\s/.test(l) ? (
-          <p key={i} className="flex gap-2"><span className="text-gulabi">◆</span><span>{l.replace(/^[-•*]\s/, "")}</span></p>
+          <p key={i} className="flex gap-2"><span className="text-accent">◆</span><span>{l.replace(/^[-•*]\s/, "")}</span></p>
         ) : (
           <p key={i}>{l}</p>
         ),

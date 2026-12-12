@@ -24,7 +24,7 @@ function BillReport({ r }: { r: BillResult }) {
         <Metric label="Provider" value={bill.disco ?? "-"} sub={bill.billing_month} />
         <Metric label="Units billed" value={bill.units_billed ?? "-"} sub={`${bill.previous_reading ?? "?"} → ${bill.present_reading ?? "?"}`} />
         <Metric label="Payable" value={rs(bill.payable_within_due_date)} sub={bill.due_date ? `due ${bill.due_date}` : undefined} />
-        <Metric label="Possible overcharge" value={rs(ver.total_estimated_overcharge_rs)} sub={`${ver.issues.length} issues found`} tone="gulabi" />
+        <Metric label="Possible overcharge" value={rs(ver.total_estimated_overcharge_rs)} sub={`${ver.issues.length} issues found`} tone="accent" />
       </div>
       <p className="rounded-xl bg-neel/20 px-4 py-3 text-sm text-neel-deep">{ver.verdict}</p>
 
@@ -36,7 +36,7 @@ function BillReport({ r }: { r: BillResult }) {
               <div className="flex items-start justify-between gap-3">
                 <p className="font-semibold text-ink">{i.title}</p>
                 <div className="flex shrink-0 items-center gap-2">
-                  {i.estimated_overcharge_rs ? <span className="font-mono text-xs text-gulabi">~{rs(i.estimated_overcharge_rs)}</span> : null}
+                  {i.estimated_overcharge_rs ? <span className="font-mono text-xs text-accent">~{rs(i.estimated_overcharge_rs)}</span> : null}
                   <SevChip risk={i.severity} />
                 </div>
               </div>
@@ -101,9 +101,9 @@ function ComplaintEditor({ comp, disco }: { comp: Complaint; disco?: string }) {
   return (
     <Card kicker={`To ${disco ?? "your provider"} · CC NEPRA`} title="Complaint, ready to send">
       <label className="font-mono text-[10px] uppercase tracking-[.2em] text-muted">Subject</label>
-      <input value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 text-sm text-ink outline-none focus:border-gulabi" />
+      <input value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 text-sm text-ink outline-none focus:border-accent" />
       <label className="font-mono text-[10px] uppercase tracking-[.2em] text-muted">Body</label>
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} className="mt-1 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 font-mono text-xs leading-relaxed text-ink outline-none focus:border-gulabi" />
+      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} className="mt-1 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 font-mono text-xs leading-relaxed text-ink outline-none focus:border-accent" />
       <div className="mt-3 flex flex-wrap gap-2">
         <a href={mailto}><Button>Open in email app</Button></a>
         <Button variant="ghost" onClick={() => { navigator.clipboard.writeText(`${subject}\n\n${body}`); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? "✓ Copied" : "Copy"}</Button>
@@ -131,10 +131,10 @@ function ContractReport({ r }: { r: ContractResult }) {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Metric label="Document" value={<span className="capitalize">{ex.document_type}</span>} sub={ex.parties.slice(0, 2).join(" · ")} />
         <RiskGauge score={risk.overall_risk_score} />
-        <Metric label="High risk" value={count("high")} sub="clauses" tone="gulabi" />
+        <Metric label="High risk" value={count("high")} sub="clauses" tone="accent" />
         <Metric label="Medium risk" value={count("medium")} sub={`${count("none") + count("low")} look fine`} />
       </div>
-      <p className="rounded-xl bg-gulabi/10 px-4 py-3 text-sm text-gulabi-deep">{risk.verdict}</p>
+      <p className="rounded-xl bg-accent/10 px-4 py-3 text-sm text-accent-deep">{risk.verdict}</p>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-display text-xl">Clause-by-clause review</h3>

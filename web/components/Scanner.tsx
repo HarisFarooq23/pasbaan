@@ -103,7 +103,7 @@ export default function Scanner() {
         <div className="rounded-2xl border border-line bg-paper p-4">
           <div className="mb-3 flex items-center justify-between">
             <p className="font-mono text-[10px] uppercase tracking-[.22em] text-muted">Your documents</p>
-            {(result || openId) && <button onClick={reset} className="text-xs font-semibold text-gulabi hover:underline">+ New scan</button>}
+            {(result || openId) && <button onClick={reset} className="text-xs font-semibold text-accent hover:underline">+ New scan</button>}
           </div>
           {!signedIn ? (
             <p className="text-sm text-muted">Sign in to keep a private record of every document you scan.</p>
@@ -113,7 +113,7 @@ export default function Scanner() {
             <ul className="-mx-1 max-h-[420px] space-y-1 overflow-auto">
               {acct.scans.map((s) => (
                 <li key={s.id} className="group relative">
-                  <button onClick={() => open(s)} className={cx("w-full rounded-xl px-3 py-2.5 text-left transition", openId === s.id ? "bg-gulabi/10" : "hover:bg-sand/60")}>
+                  <button onClick={() => open(s)} className={cx("w-full rounded-xl px-3 py-2.5 text-left transition", openId === s.id ? "bg-accent/10" : "hover:bg-sand/60")}>
                     <div className="flex items-center gap-2">
                       <span className={cx("size-2 shrink-0 rounded-full", s.kind === "bill" ? "bg-brass" : "bg-neel-deep")} />
                       <p className="truncate text-sm font-semibold text-ink">{s.title}</p>
@@ -142,7 +142,7 @@ export default function Scanner() {
             </div>
             <Dropzone file={file} onFile={(f) => { setFile(f); if (f) setText("") }} hint="PDF, JPG, PNG or WEBP · bills from any DISCO · rent, job, freelance or service contracts" />
             <div className="my-4 flex items-center gap-3 text-muted"><span className="h-px flex-1 bg-line" /><span className="font-mono text-[10px] uppercase tracking-[.24em]">or paste text</span><span className="h-px flex-1 bg-line" /></div>
-            <textarea value={text} onChange={(e) => { setText(e.target.value); if (e.target.value) setFile(null) }} rows={4} placeholder="Paste a contract or bill text…" className="w-full rounded-xl border border-line bg-sand/30 px-3 py-2 text-sm text-ink outline-none focus:border-gulabi" />
+            <textarea value={text} onChange={(e) => { setText(e.target.value); if (e.target.value) setFile(null) }} rows={4} placeholder="Paste a contract or bill text…" className="w-full rounded-xl border border-line bg-sand/30 px-3 py-2 text-sm text-ink outline-none focus:border-accent" />
             <div className="mt-5 flex flex-wrap items-center gap-3">
               {signedIn ? (
                 <Button disabled={!file && !text.trim()} onClick={() => run(file ? { file } : { text })}>Scan document</Button>
@@ -213,8 +213,8 @@ function Usage() {
       ) : (
         <>
           <p className="mt-2 text-sm text-ink"><b>{acct.remaining}</b> of {FREE_LIMIT} free scans left</p>
-          <div className="mt-2 flex gap-1">{Array.from({ length: FREE_LIMIT }, (_, i) => <span key={i} className={cx("h-1.5 flex-1 rounded-full", i < used ? "bg-gulabi" : "bg-sand")} />)}</div>
-          <button onClick={openUpgrade} className="mt-3 text-xs font-semibold text-gulabi hover:underline">Go unlimited for Rs 299/month →</button>
+          <div className="mt-2 flex gap-1">{Array.from({ length: FREE_LIMIT }, (_, i) => <span key={i} className={cx("h-1.5 flex-1 rounded-full", i < used ? "bg-accent" : "bg-sand")} />)}</div>
+          <button onClick={openUpgrade} className="mt-3 text-xs font-semibold text-accent hover:underline">Go unlimited for Rs 299/month →</button>
         </>
       )}
     </div>
