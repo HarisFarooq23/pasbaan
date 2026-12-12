@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Pasbaan Firestore rules. Paste into Firebase console → Firestore → Rules → Publish.
+// - Each user can only read and write their own data.
+// - A new user starts on the free plan with 0 scans.
+// - The scan counter can only go up by exactly 1, in the same batch that saves a scan.
+// - Free users can save at most 5 scans.
+// - During the beta, a user may switch themselves to a paid plan only with planSource "demo"
+//   (replace this with a payment webhook writing via the Admin SDK when payments go live).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function freeLimit() { return 5; }
+
+    match /users/{uid} {
+      function isOwner() { return request.auth != null && request.auth.uid == uid; }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+      allow read: if isOwner();
+      allow create: if isOwner()
+        && request.resource.data.plan == 'free'
+        && request.resource.data.scansUsed == 0;
+      allow update: if isOwner() && (
+        // +1 scan, nothing else
+        (changed().hasOnly(['scansUsed']) && request.resource.data.scansUsed == resource.data.scansUsed + 1)
+        // beta upgrade
+        || (changed().hasOnly(['plan', 'planSource', 'planSince'])
+            && request.resource.data.plan in ['pro', 'business']
+            && request.resource.data.planSource == 'demo')
+      );
+
+      match /scans/{scanId} {
+        function userBefore() { return get(/databases/$(db)/documents/users/$(uid)).data; }
+        function userAfter() { return getAfter(/databases/$(db)/documents/users/$(uid)).data; }
+
+        allow read, delete: if isOwner();
+        allow create: if isOwner()
+          && (userBefore().plan != 'free' || userBefore().scansUsed < freeLimit())
+          && userAfter().scansUsed == userBefore().scansUsed + 1
+          && request.resource.data.kind in ['bill', 'contract']
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() < 900000;
+      }
+    }
+  }
+}

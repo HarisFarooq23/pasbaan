@@ -1,0 +1,7 @@
+.env
+.streamlit/secrets.toml
+__pycache__/
+web/.env.local
+node_modules/
+.next/
+*.pyc

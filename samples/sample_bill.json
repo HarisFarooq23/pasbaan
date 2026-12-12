@@ -1,0 +1,40 @@
+{
+  "disco": "PESCO",
+  "consumer_name": "Ahmad General Store",
+  "reference_no": "07 26111 1234567 U",
+  "address": "Shop 4, Main Bazaar, Peshawar",
+  "tariff_category": "A-1(a) Residential",
+  "sanctioned_load_kw": 2,
+  "billing_month": "NOV 2025",
+  "previous_reading_date": "2025-10-03",
+  "reading_date": "2025-11-08",
+  "issue_date": "2025-11-12",
+  "due_date": "2025-11-17",
+  "previous_reading": 15420,
+  "present_reading": 15638,
+  "multiplier": 1,
+  "units_billed": 228,
+  "is_estimated_or_average": false,
+  "history": [
+    {"month": "OCT 25", "units": 185},
+    {"month": "SEP 25", "units": 192},
+    {"month": "AUG 25", "units": 198},
+    {"month": "JUL 25", "units": 176},
+    {"month": "JUN 25", "units": 181},
+    {"month": "MAY 25", "units": 164}
+  ],
+  "charges": [
+    {"name": "Cost of Electricity", "amount": 9850},
+    {"name": "Fuel Charges Adjustment", "amount": 1120},
+    {"name": "Meter Rent", "amount": 25},
+    {"name": "PTV Fee", "amount": 35}
+  ],
+  "taxes": [
+    {"name": "GST", "amount": 1980},
+    {"name": "Electricity Duty", "amount": 150}
+  ],
+  "arrears": 0,
+  "late_payment_surcharge": 1097,
+  "payable_within_due_date": 14257,
+  "payable_after_due_date": 14257
+}

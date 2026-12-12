@@ -1,0 +1,173 @@
+"use client"
+
+import * as React from "react"
+import type { Bill, Complaint, Explained, Extracted, OcrResult, Risk, RiskResult, Verification } from "@/lib/api"
+import { Bullets, Button, Card, Collapse, Metric, Segmented, SevCard, SevChip, Urdu, cx, rs } from "./ui"
+
+export interface BillResult { kind: "bill"; ocr?: OcrResult; bill?: Bill; verification?: Verification; complaint?: Complaint }
+export interface ContractResult { kind: "contract"; ocr?: OcrResult; extracted?: Extracted; risk?: RiskResult; explained?: Explained }
+export type ScanResult = BillResult | ContractResult
+
+export function Report({ result }: { result: ScanResult }) {
+  return result.kind === "bill" ? <BillReport r={result} /> : <ContractReport r={result} />
+}
+
+// ====================================================================== bill
+const SEV_ORDER = { high: 0, medium: 1, low: 2 } as const
+
+function BillReport({ r }: { r: BillResult }) {
+  const { bill, verification: ver, complaint: comp, ocr } = r
+  if (!bill || !ver) return null
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Metric label="Provider" value={bill.disco ?? "-"} sub={bill.billing_month} />
+        <Metric label="Units billed" value={bill.units_billed ?? "-"} sub={`${bill.previous_reading ?? "?"} → ${bill.present_reading ?? "?"}`} />
+        <Metric label="Payable" value={rs(bill.payable_within_due_date)} sub={bill.due_date ? `due ${bill.due_date}` : undefined} />
+        <Metric label="Possible overcharge" value={rs(ver.total_estimated_overcharge_rs)} sub={`${ver.issues.length} issues found`} tone="gulabi" />
+      </div>
+      <p className="rounded-xl bg-neel/20 px-4 py-3 text-sm text-neel-deep">{ver.verdict}</p>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-3">
+          <h3 className="font-display text-xl">Discrepancies found</h3>
+          {[...ver.issues].sort((a, b) => (SEV_ORDER[a.severity] ?? 3) - (SEV_ORDER[b.severity] ?? 3)).map((i, n) => (
+            <SevCard key={n} risk={i.severity}>
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-semibold text-ink">{i.title}</p>
+                <div className="flex shrink-0 items-center gap-2">
+                  {i.estimated_overcharge_rs ? <span className="font-mono text-xs text-gulabi">~{rs(i.estimated_overcharge_rs)}</span> : null}
+                  <SevChip risk={i.severity} />
+                </div>
+              </div>
+              <p className="mt-1 text-sm text-ink/80">{i.explanation}</p>
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-[.18em] text-muted">NEPRA · {i.rule}</p>
+            </SevCard>
+          ))}
+          {ocr && ocr.method !== "Pasted text" && <Collapse title="OCR text"><pre className="max-h-80 overflow-auto whitespace-pre-wrap font-mono text-xs text-ink/80">{ocr.text}</pre></Collapse>}
+          <Collapse title="Extracted bill data"><pre className="max-h-80 overflow-auto font-mono text-xs text-ink/80">{JSON.stringify(bill, null, 2)}</pre></Collapse>
+        </div>
+        <div className="space-y-6">
+          {comp ? <><BillSummary comp={comp} /><ComplaintEditor comp={comp} disco={bill.disco} /></> : <Card title="Drafting your complaint…"><p className="text-sm text-muted">The complaint agent is writing.</p></Card>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function BillSummary({ comp }: { comp: Complaint }) {
+  const [lang, setLang] = React.useState<"ru" | "ur">("ru")
+  return (
+    <Card kicker="Plain-language summary" title="Aap ke liye khulasa"
+      action={<Segmented value={lang} onChange={setLang} options={[{ value: "ru", label: "Roman Urdu" }, { value: "ur", label: "اردو" }]} />}>
+      {lang === "ru" ? <Bullets text={comp.roman_urdu_summary} /> : <Urdu>{comp.urdu_summary.split("\n").map((l, i) => <p key={i}>{l}</p>)}</Urdu>}
+    </Card>
+  )
+}
+
+function ComplaintEditor({ comp, disco }: { comp: Complaint; disco?: string }) {
+  const [subject, setSubject] = React.useState(comp.email_subject)
+  const [body, setBody] = React.useState(comp.email_body)
+  const [copied, setCopied] = React.useState(false)
+  const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([`Subject: ${subject}\n\n${body}`], { type: "text/plain" }))
+    Object.assign(document.createElement("a"), { href: url, download: "pasbaan_complaint.txt" }).click()
+    URL.revokeObjectURL(url)
+  }
+  return (
+    <Card kicker={`To ${disco ?? "your provider"} · CC NEPRA`} title="Complaint, ready to send">
+      <label className="font-mono text-[10px] uppercase tracking-[.2em] text-muted">Subject</label>
+      <input value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 text-sm text-ink outline-none focus:border-gulabi" />
+      <label className="font-mono text-[10px] uppercase tracking-[.2em] text-muted">Body</label>
+      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={14} className="mt-1 w-full rounded-lg border border-line bg-sand/30 px-3 py-2 font-mono text-xs leading-relaxed text-ink outline-none focus:border-gulabi" />
+      <div className="mt-3 flex flex-wrap gap-2">
+        <a href={mailto}><Button>Open in email app</Button></a>
+        <Button variant="ghost" onClick={() => { navigator.clipboard.writeText(`${subject}\n\n${body}`); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? "✓ Copied" : "Copy"}</Button>
+        <Button variant="ghost" onClick={download}>Download .txt</Button>
+      </div>
+      <p className="mt-3 text-xs text-muted">Send it to your provider first. If it isn&apos;t resolved, file on NEPRA&apos;s Consumer Complaint Management System (nepra.org.pk).</p>
+    </Card>
+  )
+}
+
+// ====================================================================== contract
+const RISK_ORDER: Record<Risk, number> = { high: 0, medium: 1, low: 2, none: 3 }
+type Lang = "en" | "ru" | "ur"
+
+function ContractReport({ r }: { r: ContractResult }) {
+  const { extracted: ex, risk, explained: exp } = r
+  const [lang, setLang] = React.useState<Lang>("en")
+  if (!ex || !risk) return null
+  const assess = new Map(risk.assessments.map((a) => [a.id, a]))
+  const expl = new Map(exp?.explanations.map((e) => [e.id, e]))
+  const count = (k: Risk) => risk.assessments.filter((a) => a.risk === k).length
+  const summary = exp ? { en: exp.summary_english, ru: exp.summary_roman_urdu, ur: exp.summary_urdu }[lang] : ""
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Metric label="Document" value={<span className="capitalize">{ex.document_type}</span>} sub={ex.parties.slice(0, 2).join(" · ")} />
+        <RiskGauge score={risk.overall_risk_score} />
+        <Metric label="High risk" value={count("high")} sub="clauses" tone="gulabi" />
+        <Metric label="Medium risk" value={count("medium")} sub={`${count("none") + count("low")} look fine`} />
+      </div>
+      <p className="rounded-xl bg-gulabi/10 px-4 py-3 text-sm text-gulabi-deep">{risk.verdict}</p>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-display text-xl">Clause-by-clause review</h3>
+        <Segmented value={lang} onChange={setLang} options={[{ value: "en", label: "English" }, { value: "ru", label: "Roman Urdu" }, { value: "ur", label: "اردو" }]} />
+      </div>
+      {exp && <Card kicker="Summary">{lang === "ur" ? <Urdu>{summary}</Urdu> : <p className="text-[15px] leading-relaxed text-ink">{summary}</p>}</Card>}
+
+      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-3">
+          {[...ex.clauses].sort((a, b) => RISK_ORDER[assess.get(a.id)?.risk ?? "none"] - RISK_ORDER[assess.get(b.id)?.risk ?? "none"]).map((c) => {
+            const a = assess.get(c.id)
+            const e = expl.get(c.id)
+            const rk = a?.risk ?? "none"
+            return (
+              <SevCard key={c.id} risk={rk}>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-ink">{c.heading}</p>
+                    {a?.category && <p className="font-mono text-[10px] uppercase tracking-[.18em] text-muted">{a.category}</p>}
+                  </div>
+                  <SevChip risk={rk} />
+                </div>
+                <blockquote className="mt-2 border-l-2 border-line pl-3 text-sm italic text-ink/60">“{c.text}”</blockquote>
+                {rk !== "none" && a?.why && <p className="mt-2 text-sm text-ink/85">{a.why}</p>}
+                {a?.law_reference && rk !== "none" && <p className="mt-1 font-mono text-[10px] uppercase tracking-[.16em] text-neel-deep">{a.law_reference}</p>}
+                {e && (
+                  <div className="mt-3 space-y-2 rounded-lg bg-sand/50 p-3">
+                    {lang === "ur" ? <Urdu className="text-base">{e.urdu}</Urdu> : <p className="text-sm text-ink">{lang === "en" ? e.plain_english : e.roman_urdu}</p>}
+                    <p className="text-sm text-ink"><b>Negotiate:</b> {e.suggested_change}</p>
+                  </div>
+                )}
+              </SevCard>
+            )
+          })}
+        </div>
+        <div className="space-y-6">
+          <Card kicker="Before you sign" title="Questions for your lawyer">
+            {exp ? <ol className="list-decimal space-y-2 pl-5 text-sm text-ink/85">{exp.lawyer_questions.map((q, i) => <li key={i}>{q}</li>)}</ol> : <p className="text-sm text-muted">The explainer agent is working…</p>}
+          </Card>
+          <Card kicker="Grounding" title="Laws consulted">
+            <div className="flex flex-wrap gap-2">{risk.retrieved_laws.map((l) => <span key={l} className="rounded-full bg-neel/25 px-3 py-1 text-xs text-neel-deep">{l}</span>)}</div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function RiskGauge({ score }: { score: number }) {
+  const s = Math.max(0, Math.min(100, score))
+  const tone = s >= 70 ? "bg-red-600" : s >= 40 ? "bg-amber-500" : "bg-emerald-600"
+  return (
+    <div className="rounded-2xl border border-line bg-paper px-5 py-4">
+      <p className="font-mono text-[10px] uppercase tracking-[.22em] text-muted">Risk score</p>
+      <p className="mt-1 font-display text-3xl leading-tight text-ink">{s}<span className="text-base text-muted">/100</span></p>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand"><div className={cx("h-full rounded-full transition-all duration-700", tone)} style={{ width: `${s}%` }} /></div>
+    </div>
+  )
+}
