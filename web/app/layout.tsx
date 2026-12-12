@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Barlow_Condensed, Cedarville_Cursive, Courier_Prime, Noto_Nastaliq_Urdu, Playfair_Display } from "next/font/google"
+import Providers from "@/components/Providers"
 import "./globals.css"
 
 // Playfair is the door gate's face. Behind the gate the site uses the sky scene's three faces:
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${barlow.variable} ${courier.variable} ${hand.variable} ${urdu.variable} antialiased`}>
-      <body>{children}</body>
+      <body><Providers>{children}</Providers></body>
     </html>
   )
 }

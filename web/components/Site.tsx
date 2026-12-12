@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { FREE_LIMIT, useAccount, type Plan } from "@/lib/account"
 import Scanner, { GoogleG } from "./Scanner"
 import SkyDoodle from "./SkyDoodle"
@@ -62,7 +63,6 @@ const LABEL = "font-mono text-[13px] font-semibold uppercase tracking-[.16em]"
 /** Sign in, or the signed-in user's menu. */
 function AccountMenu({ onSky = false }: { onSky?: boolean }) {
   const acct = useAccount()
-  const [menu, setMenu] = React.useState(false)
   if (!acct.profile) {
     return (
       <div className="flex items-center gap-5">
@@ -72,23 +72,10 @@ function AccountMenu({ onSky = false }: { onSky?: boolean }) {
     )
   }
   return (
-    <div className="relative">
-      <button onClick={() => setMenu((m) => !m)} className={cx("flex items-center gap-2 rounded-full border py-1 pr-3 pl-1", LABEL, onSky ? "border-paper/40 bg-paper/10 text-paper" : "border-line bg-paper text-ink")}>
-        {acct.profile.photo ? <img src={acct.profile.photo} alt="" className="size-7 rounded-full" referrerPolicy="no-referrer" /> : <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-bold text-paper">{acct.profile.name[0] ?? "U"}</span>}
-        <span className="hidden max-w-28 truncate sm:inline">{acct.profile.name.split(" ")[0]}</span>
-      </button>
-      {menu && (
-        <div className="absolute right-0 z-10 mt-2 w-64 rounded-2xl border border-line bg-paper p-2 text-left text-ink shadow-xl" onMouseLeave={() => setMenu(false)}>
-          <p className="px-3 pt-2 text-sm font-bold">{acct.profile.name}</p>
-          <p className="truncate px-3 pb-2 text-xs text-muted">{acct.profile.email}</p>
-          <p className="border-t border-dashed border-line px-3 py-2 text-xs text-muted">
-            {acct.profile.plan === "free" ? `${acct.remaining} of ${FREE_LIMIT} free scans left` : `${acct.profile.plan} plan · unlimited`}
-          </p>
-          <button onClick={() => { setMenu(false); go("scan") }} className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-sand">My documents</button>
-          <button onClick={() => { setMenu(false); acct.signOut() }} className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50">Sign out</button>
-        </div>
-      )}
-    </div>
+    <Link href="/profile" title="Your profile" className={cx("flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 transition hover:-translate-y-px", LABEL, onSky ? "border-paper/40 bg-paper/10 text-paper hover:bg-paper/20" : "border-line bg-paper text-ink hover:border-ink/30")}>
+      {acct.profile.photo ? <img src={acct.profile.photo} alt="" className="size-7 rounded-full" referrerPolicy="no-referrer" /> : <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-bold text-paper">{acct.profile.name[0] ?? "U"}</span>}
+      <span className="hidden max-w-28 truncate sm:inline">{acct.profile.name.split(" ")[0]}</span>
+    </Link>
   )
 }
 
