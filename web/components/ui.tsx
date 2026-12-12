@@ -173,17 +173,3 @@ export function ErrorBox({ message }: { message: string }) {
 }
 
 /** Renders "- item" lines as a list, anything else as paragraphs. */
-export function Bullets({ text }: { text: string }) {
-  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean)
-  return (
-    <div className="space-y-1.5 text-[15px] leading-relaxed text-ink">
-      {lines.map((l, i) =>
-        /^[-•*]\s/.test(l) ? (
-          <p key={i} className="flex gap-2"><span className="text-accent">◆</span><span>{l.replace(/^[-•*]\s/, "")}</span></p>
-        ) : (
-          <p key={i}>{l}</p>
-        ),
-      )}
-    </div>
-  )
-}

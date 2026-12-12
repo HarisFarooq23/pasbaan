@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import type { Bill, Complaint, Explained, Extracted, OcrResult, Risk, RiskResult, Verification } from "@/lib/api"
-import { Bullets, Button, Card, Collapse, Metric, Segmented, SevCard, SevChip, Urdu, cx, rs } from "./ui"
+import PaperReport from "./PaperReport"
+import { Button, Card, Collapse, Metric, Segmented, SevCard, SevChip, Urdu, cx, rs } from "./ui"
 
 export interface BillResult { kind: "bill"; ocr?: OcrResult; bill?: Bill; verification?: Verification; complaint?: Complaint }
 export interface ContractResult { kind: "contract"; ocr?: OcrResult; extracted?: Extracted; risk?: RiskResult; explained?: Explained }
@@ -48,7 +49,7 @@ function BillReport({ r }: { r: BillResult }) {
           <Collapse title="Bill details"><BillDetails bill={bill} /></Collapse>
         </div>
         <div className="space-y-6">
-          {comp ? <><BillSummary comp={comp} /><ComplaintEditor comp={comp} disco={bill.disco} /></> : <Card title="Drafting your complaint…"><p className="text-sm text-muted">This takes a few seconds.</p></Card>}
+          {comp ? <><BillSummary comp={comp} bill={bill} ver={ver} /><ComplaintEditor comp={comp} disco={bill.disco} /></> : <Card title="Writing your report…"><p className="text-sm text-muted">This takes a few seconds.</p></Card>}
         </div>
       </div>
     </div>
@@ -78,13 +79,22 @@ function BillDetails({ bill }: { bill: Bill }) {
   )
 }
 
-function BillSummary({ comp }: { comp: Complaint }) {
-  const [lang, setLang] = React.useState<"ru" | "ur">("ru")
+function BillSummary({ comp, bill, ver }: { comp: Complaint; bill: Bill; ver: Verification }) {
+  const [lang, setLang] = React.useState("ru")
+  const name = bill.consumer_name || "Sahib"
+  const english = [ver.verdict, ...ver.issues.map((i) => `- ${i.title}${i.estimated_overcharge_rs ? ` (about ${rs(i.estimated_overcharge_rs)})` : ""}`)].join("\n")
   return (
-    <Card kicker="Plain-language summary" title="Aap ke liye khulasa"
-      action={<Segmented value={lang} onChange={setLang} options={[{ value: "ru", label: "Roman Urdu" }, { value: "ur", label: "اردو" }]} />}>
-      {lang === "ru" ? <Bullets text={comp.roman_urdu_summary} /> : <Urdu>{comp.urdu_summary.split("\n").map((l, i) => <p key={i}>{l}</p>)}</Urdu>}
-    </Card>
+    <PaperReport
+      value={lang}
+      onChange={setLang}
+      reference={[bill.disco, bill.billing_month].filter(Boolean).join(" · ")}
+      stamp={{ big: rs(ver.total_estimated_overcharge_rs), small: `${ver.issues.length} ISSUES FOUND`, ring: "PASBAAN · CHECKED AGAINST NEPRA RULES · " }}
+      tabs={[
+        { key: "ru", label: "Roman Urdu", title: "Aap ke bill ka khulasa", greeting: `Janab ${name},`, text: comp.roman_urdu_summary, signoff: "aap ka pasbaan." },
+        { key: "ur", label: "اردو", rtl: true, title: "آپ کے بل کا خلاصہ", greeting: `جناب ${name}،`, text: comp.urdu_summary, signoff: "آپ کا پاسبان" },
+        { key: "en", label: "English", title: "Your bill, in short", greeting: `Dear ${name},`, text: english, signoff: "your pasbaan." },
+      ]}
+    />
   )
 }
 
@@ -125,7 +135,6 @@ function ContractReport({ r }: { r: ContractResult }) {
   const assess = new Map(risk.assessments.map((a) => [a.id, a]))
   const expl = new Map(exp?.explanations.map((e) => [e.id, e]))
   const count = (k: Risk) => risk.assessments.filter((a) => a.risk === k).length
-  const summary = exp ? { en: exp.summary_english, ru: exp.summary_roman_urdu, ur: exp.summary_urdu }[lang] : ""
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -140,7 +149,21 @@ function ContractReport({ r }: { r: ContractResult }) {
         <h3 className="font-display text-xl">Clause-by-clause review</h3>
         <Segmented value={lang} onChange={setLang} options={[{ value: "en", label: "English" }, { value: "ru", label: "Roman Urdu" }, { value: "ur", label: "اردو" }]} />
       </div>
-      {exp && <Card kicker="Summary">{lang === "ur" ? <Urdu>{summary}</Urdu> : <p className="text-[15px] leading-relaxed text-ink">{summary}</p>}</Card>}
+      {exp && (
+        <div className="mx-auto max-w-3xl">
+          <PaperReport
+            value={lang}
+            onChange={(k) => setLang(k as Lang)}
+            reference={ex.document_type}
+            stamp={{ big: `${risk.overall_risk_score}/100`, small: "RISK SCORE", ring: "PASBAAN · CHECKED AGAINST PAKISTANI LAW · " }}
+            tabs={[
+              { key: "en", label: "English", title: "Your contract, in short", greeting: "Before you sign,", text: exp.summary_english, signoff: "your pasbaan." },
+              { key: "ru", label: "Roman Urdu", title: "Aap ke muahiday ka khulasa", greeting: "Sign karne se pehle,", text: exp.summary_roman_urdu, signoff: "aap ka pasbaan." },
+              { key: "ur", label: "اردو", rtl: true, title: "آپ کے معاہدے کا خلاصہ", greeting: "دستخط سے پہلے،", text: exp.summary_urdu, signoff: "آپ کا پاسبان" },
+            ]}
+          />
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-3">
