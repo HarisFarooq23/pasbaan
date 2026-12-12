@@ -1,0 +1,24 @@
+[project]
+name = "pasbaan-api"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+# Versions are capped to keep the bundle under Vercel's 500 MB limit for Python functions.
+dependencies = [
+  "fastapi>=0.110",
+  "python-multipart>=0.0.9",
+  "google-genai>=2.16,<3",
+  "python-dotenv>=1.0",
+  "rapidocr-onnxruntime>=1.4,<2",
+  "onnxruntime>=1.20,<1.21",
+  "pymupdf>=1.24,<1.26",
+  "opencv-python-headless>=4.10,<4.12",
+]
+
+[tool.uv]
+package = false
+# RapidOCR asks for the desktop OpenCV, which needs system libraries Vercel doesn't have.
+# The headless build above provides the same cv2 module.
+override-dependencies = ["opencv-python ; sys_platform == 'never'"]
+
+[tool.vercel]
+entrypoint = "api:app"

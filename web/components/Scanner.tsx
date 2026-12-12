@@ -5,6 +5,7 @@ import { api, type Kind } from "@/lib/api"
 import { FREE_LIMIT, useAccount, type ScanRecord } from "@/lib/account"
 import { Report, type ScanResult } from "./Reports"
 import { useUpgrade } from "./upgrade"
+import { shrink } from "@/lib/shrink"
 import { Button, Dropzone, ErrorBox, Pipeline, cx, rs, type Step } from "./ui"
 
 const BASE: Step[] = [
@@ -41,13 +42,14 @@ export default function Scanner() {
     let current = "read"
     try {
       set("read", "running", "Reading your document…")
-      const { ocr, kind } = await api.read(input)
+      const file = input.file && (await shrink(input.file))
+      const { ocr, kind } = await api.read({ ...input, file })
       label(kind)
       set("read", "done", kind === "bill" ? "Electricity bill" : "Contract")
       let final: ScanResult
       if (kind === "bill") {
         current = "extract"; set("extract", "running")
-        const bill = await api.bill.extract(ocr, input.file)
+        const bill = await api.bill.extract(ocr, file)
         setResult({ kind, ocr, bill }); set("extract", "done", `${bill.disco ?? "Bill"} · ${bill.units_billed ?? "?"} units`)
         current = "verify"; set("verify", "running", "Checking every charge…")
         const verification = await api.bill.verify(bill)

@@ -17,14 +17,14 @@ Visitors enter through an animated Jaipur doorway (the Darwaza gate) onto a SaaS
 | LLM | Google Gemini free tier (`gemini-flash-lite-latest`, about 10 s per tool; set `GEMINI_MODEL=gemini-flash-latest` for the bigger model) |
 | RAG | Pure-Python BM25 over `knowledge/*.md`, no vector DB |
 | Accounts | Firebase (free Spark plan): Google sign-in + Firestore scan history, quota enforced by `firestore.rules` |
-| Hosting | Vercel (web) + Render or Hugging Face Spaces (API), free tiers |
+| Hosting | Vercel: site and API in one project |
 
 ## Run locally
-1. Get a free key at https://aistudio.google.com/apikey and put it in `pasbaan/.env`:
+1. Get a free key at https://aistudio.google.com/apikey and put it in `pasbaan/backend/.env`:
    ```
    GEMINI_API_KEY=your-key
    ```
-2. Start the API (from `pasbaan/`):
+2. Start the API (from `pasbaan/backend/`):
    ```powershell
    pip install -r requirements.txt
    ```
@@ -47,25 +47,29 @@ Without Firebase the app runs in **demo mode**: a fake sign-in, with history sav
 3. **Build → Firestore Database → Create database** (production mode, pick a region near Pakistan, e.g. `asia-south1`).
 4. **Firestore → Rules**: paste the contents of `firestore.rules`, then **Publish**.
 5. **Project settings (⚙) → General → Your apps → Web (</>)**: register an app and copy the config values into `web/.env.local` (template: `web/.env.local.example`).
-6. Optional: add `FIREBASE_PROJECT_ID=your-project` to `pasbaan/.env` so the API rejects requests without a signed-in user.
+6. Optional: add `FIREBASE_PROJECT_ID=your-project` to `pasbaan/backend/.env` so the API rejects requests without a signed-in user.
 7. Restart `npm run dev`. When you deploy, add your Vercel domain under **Authentication → Settings → Authorized domains**.
 
 **Payments:** the upgrade flow is a beta checkout that switches the plan without charging. To charge for real, connect JazzCash, Easypaisa or Stripe, and have the payment webhook set `plan` with the Firebase Admin SDK. Then remove the `planSource == 'demo'` branch from `firestore.rules`.
 
-## Deploy free
-- **API** on Render: New Web Service → this repo, root `pasbaan`, build command `pip install -r requirements.txt`, start command `uvicorn api:app --host 0.0.0.0 --port $PORT`. Set the env vars `GEMINI_API_KEY` and `ALLOWED_ORIGINS=https://your-app.vercel.app`.
-- **Web** on Vercel: import the repo, root `pasbaan/web`, env var `NEXT_PUBLIC_API_URL=https://your-api.onrender.com`.
+## Deploy on Vercel
+One project hosts both parts: `vercel.json` declares the site (`web/`) and the API (`backend/`) as Vercel Services, and sends `/api/*` to the API.
+1. https://vercel.com/new → import this repo. Keep **Root Directory** at the repository root and the **Services** preset.
+2. Add the environment variables: `GEMINI_API_KEY`, `FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`. Leave `NEXT_PUBLIC_API_URL` unset.
+3. Deploy, then add the `*.vercel.app` domain in Firebase → **Authentication → Settings → Authorized domains**.
+
+`backend/pyproject.toml` and `uv.lock` are what Vercel installs; `requirements.txt` is for running locally. After changing a dependency, run `uv lock` in `backend/` and keep the bundle under 500 MB.
 
 ## Project layout
 ```
-api.py                     FastAPI: /api/scan/read (OCR + detect), /api/bill/*, /api/contract/*
-core/ocr.py                OCR: RapidOCR + PyMuPDF, layout-preserving lines
-core/llm.py                Gemini wrapper (text + PDF/image, JSON mode)
-core/rag.py                BM25 retriever over knowledge/*.md
-core/bijli.py              Bill agents + rule engine + offline fallback
-core/legal.py              Contract agents
-knowledge/*.md             NEPRA rules and Pakistani contract law
-samples/                   Sample bill (JSON + photo with planted errors), unfair employment contract
+backend/api.py                        FastAPI: /api/scan/read (OCR + detect), /api/bill/*, /api/contract/*
+backend/core/ocr.py                   OCR: RapidOCR + PyMuPDF, layout-preserving lines
+backend/core/llm.py                   Gemini wrapper (text + PDF/image, JSON mode)
+backend/core/rag.py                   BM25 retriever over knowledge/*.md
+backend/core/bijli.py                 Bill agents + rule engine + offline fallback
+backend/core/legal.py                 Contract agents
+backend/knowledge/*.md                NEPRA rules and Pakistani contract law
+backend/samples/                      Sample bill (JSON + photo with planted errors), unfair employment contract
 web/components/DarwazaPreloader.tsx   Entrance gate
 web/components/Site.tsx               Landing page: nav, hero, how it works, features, pricing, FAQ, upgrade modal
 web/components/Scanner.tsx            Scan workspace: upload, live agent pipeline, history sidebar, usage
@@ -73,7 +77,7 @@ web/components/Reports.tsx            Bill and contract reports
 web/lib/account.tsx                   Google sign-in, plan, quota and history (Firebase or local demo)
 web/lib/api.ts                        Typed API client (sends the Firebase ID token)
 firestore.rules                       Per-user data + 5 free scans, enforced server-side
-core/classify.py                      Bill vs contract detection
+backend/core/classify.py              Bill vs contract detection
 ```
 
 ## 3-minute pitch script
@@ -83,4 +87,4 @@ core/classify.py                      Bill vs contract detection
 4. **Contract demo:** drop the job contract into the same box. Pasbaan detects it's a contract and scores 95/100 risk. It flags the non-compete under s.27, the resignation penalty under s.74 and the "no court" clause under s.28, all explained in Urdu.
 5. **Tech:** six agents, a hybrid rule engine plus LLM verifier (no invented arithmetic), RAG that cites the law for each flag, all on free tools.
 
-> ⚠️ Before the demo, check `knowledge/nepra_rules.md` against the latest NEPRA notifications. Pasbaan gives general information, not legal advice.
+> ⚠️ Before the demo, check `backend/knowledge/nepra_rules.md` against the latest NEPRA notifications. Pasbaan gives general information, not legal advice.

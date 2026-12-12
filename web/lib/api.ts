@@ -1,5 +1,6 @@
 // Typed client for the Pasbaan Python API (FastAPI, see ../api.py).
-export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
+// On Vercel the API is served from the same domain (see vercel.json); locally it runs on port 8000.
+export const API = process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:8000")
 
 export type Severity = "high" | "medium" | "low"
 export type Risk = Severity | "none"
@@ -39,7 +40,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     res = await fetch(API + path, { ...init, headers })
   } catch {
-    throw new Error("Can't reach the Pasbaan API. Is it running? (uvicorn api:app --port 8000)")
+    throw new Error("Can't reach Pasbaan right now. Check your connection and try again.")
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))

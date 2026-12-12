@@ -40,6 +40,8 @@ PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID")
 def user(authorization: str | None = Header(None)) -> str | None:
     """Verify the Firebase ID token (Google's public keys, no service account needed)."""
     if not PROJECT_ID:
+        if os.getenv("VERCEL"):  # never run open to the internet: scans would spend our Gemini quota
+            raise HTTPException(503, "Sign-in isn't set up on this deployment (FIREBASE_PROJECT_ID is missing).")
         return None
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(401, "Please sign in to scan documents.")
