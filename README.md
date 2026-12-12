@@ -16,6 +16,7 @@ Visitors enter through an animated Jaipur doorway (the Darwaza gate) onto a SaaS
 | OCR | RapidOCR (ONNX, offline, pip-only) + PyMuPDF |
 | LLM | Google Gemini free tier (`gemini-flash-lite-latest`, about 10 s per tool; set `GEMINI_MODEL=gemini-flash-latest` for the bigger model) |
 | RAG | Pure-Python BM25 over `knowledge/*.md`, no vector DB |
+| Weather context | Amazon S3 open data (NOAA GHCN): the usual temperature for the bill's month and city. Public bucket, no AWS account or key |
 | Accounts | Firebase (free Spark plan): Google sign-in + Firestore scan history, quota enforced by `firestore.rules` |
 | Hosting | Vercel: site and API in one project |
 

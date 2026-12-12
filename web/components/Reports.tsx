@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import type { Bill, Complaint, Explained, Extracted, OcrResult, Risk, RiskResult, Verification } from "@/lib/api"
+import { api, type Bill, type Complaint, type Explained, type Extracted, type OcrResult, type Risk, type RiskResult, type Verification, type Weather } from "@/lib/api"
 import PaperReport from "./PaperReport"
 import { Button, Card, Collapse, Metric, Segmented, SevCard, SevChip, Urdu, cx, rs } from "./ui"
 
@@ -28,6 +28,7 @@ function BillReport({ r }: { r: BillResult }) {
         <Metric label="Possible overcharge" value={rs(ver.total_estimated_overcharge_rs)} sub={`${ver.issues.length} issues found`} tone="accent" />
       </div>
       <p className="rounded-xl bg-neel/20 px-4 py-3 text-sm text-neel-deep">{ver.verdict}</p>
+      {bill.disco && bill.billing_month && <WeatherNote key={bill.disco + bill.billing_month} disco={bill.disco} month={bill.billing_month} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-3">
@@ -53,6 +54,23 @@ function BillReport({ r }: { r: BillResult }) {
         </div>
       </div>
     </div>
+  )
+}
+
+/** What the weather is usually like that month, to judge the units against. Stays hidden if it can't load. */
+function WeatherNote({ disco, month }: { disco: string; month: string }) {
+  const [w, setW] = React.useState<Weather | null>(null)
+  React.useEffect(() => {
+    let on = true
+    api.weather(disco, month).then((r) => { if (on) setW(r.weather) }).catch(() => {})
+    return () => { on = false }
+  }, [disco, month])
+  if (!w) return null
+  return (
+    <p className="text-sm text-muted">
+      <b className="text-ink">Usual {w.month} weather in {w.city}: highs around {w.high_c}°C.</b> Do your units look right for that?
+      <span className="block text-xs">NOAA weather records, from open data on Amazon S3.</span>
+    </p>
   )
 }
 

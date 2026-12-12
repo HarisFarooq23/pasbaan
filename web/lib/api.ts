@@ -19,6 +19,8 @@ export interface Issue { title: string; severity: Severity; rule: string; explan
 export interface Verification { issues: Issue[]; verdict: string; total_estimated_overcharge_rs: number; rule_engine_findings: number }
 export interface Complaint { email_subject: string; email_body: string; roman_urdu_summary: string; urdu_summary: string }
 
+export interface Weather { city: string; month: string; high_c: number }
+
 export interface Clause { id: number; heading: string; text: string }
 export interface Extracted { document_type: string; parties: string[]; governing_law: string | null; clauses: Clause[] }
 export interface Assessment { id: number; risk: Risk; category: string; why: string; law_reference: string | null }
@@ -62,6 +64,7 @@ export type Kind = "bill" | "contract"
 
 export const api = {
   read: (input: { file?: File; text?: string }) => call<{ ocr: OcrResult; kind: Kind }>("/api/scan/read", form(input)),
+  weather: (disco: string, month: string) => call<{ weather: Weather | null }>(`/api/weather?${new URLSearchParams({ disco, month })}`),
   sampleContract: () => call<{ text: string }>("/api/samples/contract"),
   bill: {
     extract: (ocr: OcrResult, file?: File) => call<Bill>("/api/bill/extract", form({ ocr: JSON.stringify(ocr), file })),

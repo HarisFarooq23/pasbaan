@@ -21,7 +21,7 @@ load_dotenv(ROOT / ".env")
 from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 
-from core import bijli, legal  # noqa: E402
+from core import bijli, legal, weather  # noqa: E402
 from core.classify import classify  # noqa: E402
 from core.ocr import ocr_bill  # noqa: E402
 
@@ -130,3 +130,9 @@ def contract_risk(extracted: dict = Body(...), uid=Depends(user)):
 @app.post("/api/contract/explain")
 def contract_explain(payload: dict = Body(...), uid=Depends(user)):
     return _run(legal.explain, payload["extracted"], payload["risk"])
+
+
+# ------------------------------------------------------------------ weather context (public data on Amazon S3, no key)
+@app.get("/api/weather")
+def bill_weather(disco: str, month: str, uid=Depends(user)):
+    return {"weather": _run(weather.usual_high, disco, month)}
